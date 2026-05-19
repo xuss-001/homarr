@@ -1,5 +1,5 @@
 import Consola from 'consola';
-import { removeTrailingSlash } from 'next/dist/shared/lib/router/utils/remove-trailing-slash';
+import { removeTrailingSlash } from '~/tools/shared/url';
 import { z } from 'zod';
 import { checkIntegrationsType } from '~/tools/client/app-properties';
 import { getConfig } from '~/tools/config/getConfig';
