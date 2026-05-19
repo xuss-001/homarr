@@ -12,7 +12,7 @@ import { COOKIE_COLOR_SCHEME_KEY, COOKIE_LOCALE_KEY } from '../../../../data/con
 import { adminProcedure, createTRPCRouter, protectedProcedure, publicProcedure } from '../trpc';
 
 import { db } from '~/server/db';
-import { getTotalUserCountAsync } from '~/server/db/queries/user';
+import { getTotalUserCountAsync, roleFilter } from '~/server/db/queries/user';
 import { invites, sessions, users, userSettings, UserSettings } from '~/server/db/schema';
 import { hashPassword } from '~/utils/security';
 import {
@@ -21,24 +21,7 @@ import {
   signUpFormSchema,
   updateSettingsValidationSchema,
 } from '~/validations/user';
-import { PossibleRoleFilter } from '~/pages/manage/users';
 import { createSelectSchema } from 'drizzle-zod';
-
-const roleFilter = (role: string | undefined) => {
-  if (role === PossibleRoleFilter[1].id) {
-    return eq(users.isOwner, true);
-  }
-
-  if (role === PossibleRoleFilter[2].id) {
-    return eq(users.isAdmin, true);
-  }
-
-  if (role === PossibleRoleFilter[3].id) {
-    return and(eq(users.isAdmin, false), eq(users.isOwner, false));
-  }
-
-  return undefined;
-};
 
 export const userRouter = createTRPCRouter({
   createOwnerAccount: publicProcedure.input(signUpFormSchema).mutation(async ({ ctx, input }) => {

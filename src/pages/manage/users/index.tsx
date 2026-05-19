@@ -28,8 +28,9 @@ import { getServerSideTranslations } from '~/tools/server/getServerSideTranslati
 import { checkForSessionOrAskForLogin } from '~/tools/server/loginBuilder';
 import { manageNamespaces } from '~/tools/server/translation-namespaces';
 import { api } from '~/utils/api';
+import { RoleFilterId } from '~/tools/shared/userRoleFilter';
 
-export const PossibleRoleFilter = [
+export const PossibleRoleFilter: { id: RoleFilterId; icon: typeof IconUser }[] = [
   {
     id: 'all',
     icon: IconUser,
