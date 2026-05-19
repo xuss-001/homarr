@@ -24,6 +24,22 @@ import {
 import { PossibleRoleFilter } from '~/pages/manage/users';
 import { createSelectSchema } from 'drizzle-zod';
 
+const roleFilter = (role: string | undefined) => {
+  if (role === PossibleRoleFilter[1].id) {
+    return eq(users.isOwner, true);
+  }
+
+  if (role === PossibleRoleFilter[2].id) {
+    return eq(users.isAdmin, true);
+  }
+
+  if (role === PossibleRoleFilter[3].id) {
+    return and(eq(users.isAdmin, false), eq(users.isOwner, false));
+  }
+
+  return undefined;
+};
+
 export const userRouter = createTRPCRouter({
   createOwnerAccount: publicProcedure.input(signUpFormSchema).mutation(async ({ ctx, input }) => {
     const userCount = await getTotalUserCountAsync();
@@ -271,34 +287,21 @@ export const userRouter = createTRPCRouter({
     }))
     .query(async ({ input }) => {
 
-      const roleFilter = () => {
-        if (input.search.role === PossibleRoleFilter[1].id) {
-          return eq(users.isOwner, true);
-        }
-
-        if (input.search.role === PossibleRoleFilter[2].id) {
-          return eq(users.isAdmin, true);
-        }
-
-        if (input.search.role === PossibleRoleFilter[3].id) {
-          return and(eq(users.isAdmin, false), eq(users.isOwner, false));
-        }
-
-        return undefined;
-      };
-
       const limit = input.limit;
+      const searchCondition = input.search.fullTextSearch ? like(users.name, `%${input.search.fullTextSearch}%`) : undefined;
+      const roleCondition = roleFilter(input.search.role);
+      const whereCondition = and(searchCondition, roleCondition);
+
       const dbUsers = await db.query.users.findMany({
         limit: limit + 1,
         offset: limit * input.page,
-        where: and(input.search.fullTextSearch ? like(users.name, `%${input.search.fullTextSearch}%`) : undefined, roleFilter()),
+        where: whereCondition,
       });
 
       const countUsers = await db
         .select({ count: sql<number>`count(*)` })
         .from(users)
-        .where(input.search.fullTextSearch ? like(users.name, `%${input.search.fullTextSearch}%`) : undefined)
-        .where(roleFilter())
+        .where(whereCondition)
         .then((rows) => rows[0].count);
 
       return {
