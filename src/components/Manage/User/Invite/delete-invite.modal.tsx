@@ -14,7 +14,7 @@ export const DeleteInviteModal = ({ id, innerProps }: ContextModalProps<{ tokenI
     },
     onError: (error) => {
       notifications.show({
-        title: t('modals.delete.error.title'),
+        title: 'Failed to delete',
         message: error.message,
         color: 'red',
       });
