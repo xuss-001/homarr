@@ -3,7 +3,7 @@ export const trimStringEnding = (original: string, toTrimIfExists: string[]) => 
     if (!original.endsWith(toTrimIfExists[i])) {
       continue;
     }
-    return original.substring(0, original.indexOf(toTrimIfExists[i]));
+    return original.substring(0, original.lastIndexOf(toTrimIfExists[i]));
   }
 
   return original;
