@@ -8,6 +8,7 @@ import { Trans, useTranslation } from 'next-i18next';
 import { z } from 'zod';
 import { useConfigContext } from '~/config/provider';
 import { useConfigStore } from '~/config/store';
+import { umamiTrack } from '~/tools/client/umami';
 import { generateDefaultApp } from '~/tools/shared/app';
 import { api } from '~/utils/api';
 import { useI18nZodResolver } from '~/utils/i18n-zod-resolver';
@@ -135,5 +136,5 @@ export const openDockerSelectBoardModal = (innerProps: InnerProps) => {
     title: <Trans i18nKey="tools/docker:modals.selectBoard.title" />,
     innerProps,
   });
-  umami.track('Add to homarr modal');
+  umamiTrack('Add to homarr modal');
 };

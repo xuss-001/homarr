@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react';
 import { useTranslation } from 'next-i18next';
 import { CreateAccountSchema } from '~/pages/manage/users/create';
+import { umamiTrack } from '~/tools/client/umami';
 import { api } from '~/utils/api';
 
 type ReviewInputStepProps = {
@@ -111,7 +112,7 @@ export const ReviewInputStep = ({ values, prevStep, nextStep }: ReviewInputStepP
               password: values.security.password,
               email: values.account.eMail === '' ? undefined : values.account.eMail,
             });
-            umami.track('Create user', { username: values.account.username });
+            umamiTrack('Create user', { username: values.account.username });
           }}
           loading={isLoading}
           rightIcon={<IconCheck size="1rem" />}

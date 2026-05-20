@@ -5,6 +5,7 @@ import { useTranslation } from 'next-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { useConfigContext } from '~/config/provider';
 import { useConfigStore } from '~/config/store';
+import { umamiTrack } from '~/tools/client/umami';
 import { IWidget, IWidgetDefinition } from '~/widgets/widgets';
 
 import { useEditModeStore } from '../../../../Views/useEditModeStore';
@@ -97,7 +98,7 @@ export const WidgetElementType = ({ id, image, disabled, widget }: WidgetElement
       icon: <IconChecks stroke={1.5} />,
       color: 'teal',
     });
-    umami.track('Add widget', { id: widget.id });
+    umamiTrack('Add widget', { id: widget.id });
   };
 
   return (

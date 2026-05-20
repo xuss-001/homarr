@@ -2,6 +2,7 @@ import { Button, Group, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { ContextModalProps, modals } from '@mantine/modals';
 import { Trans, useTranslation } from 'next-i18next';
+import { umamiTrack } from '~/tools/client/umami';
 import { getStaticFallbackConfig } from '~/tools/config/getFallbackConfig';
 import { api } from '~/utils/api';
 import { useI18nZodResolver } from '~/utils/i18n-zod-resolver';
@@ -63,7 +64,7 @@ export const CreateBoardModal = ({ id }: ContextModalProps<{}>) => {
           <Button
             type="submit"
             onClick={async () => {
-              umami.track('Create new board');
+              umamiTrack('Create new board');
             }}
             disabled={isLoading}
             variant="light"

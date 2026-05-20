@@ -15,6 +15,7 @@ import { removeTrailingSlash } from 'next/dist/shared/lib/router/utils/remove-tr
 import { useState } from 'react';
 import { useConfigContext } from '~/config/provider';
 import { useConfigStore } from '~/config/store';
+import { umamiTrack } from '~/tools/client/umami';
 import { AppType } from '~/types/app';
 
 import { DebouncedImage } from '../../../IconSelector/DebouncedImage';
@@ -114,7 +115,7 @@ export const EditAppModal = ({
 
     // also close the parent modal
     context.closeAll();
-    umami.track('Add app', { name: values.name });
+    umamiTrack('Add app', { name: values.name });
   };
 
   const [activeTab, setActiveTab] = useState<EditAppModalTab>('general');

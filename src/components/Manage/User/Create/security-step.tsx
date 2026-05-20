@@ -5,6 +5,7 @@ import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
 import { z } from 'zod';
 import { PasswordRequirements } from '~/components/Password/password-requirements';
+import { umamiTrack } from '~/tools/client/umami';
 import { api } from '~/utils/api';
 import { useI18nZodResolver } from '~/utils/i18n-zod-resolver';
 import { passwordSchema } from '~/validations/user';
@@ -66,7 +67,7 @@ export const CreateAccountSecurityStep = ({
                 onClick={async () => {
                   const randomPassword = await mutateAsync();
                   form.setFieldValue('password', randomPassword);
-                  umami.track('Generate random password');
+                  umamiTrack('Generate random password');
                 }}
                 loading={isLoading}
                 variant="default"
