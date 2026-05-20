@@ -1,5 +1,6 @@
 import { Button, Group, Stack, Text } from '@mantine/core';
 import { ContextModalProps, modals } from '@mantine/modals';
+import { notifications } from '@mantine/notifications';
 import { Trans, useTranslation } from 'next-i18next';
 import { api } from '~/utils/api';
 
@@ -12,6 +13,13 @@ export const DeleteBoardModal = ({ id, innerProps }: ContextModalProps<InnerProp
     onSuccess: async () => {
       await utils.boards.all.invalidate();
       modals.close(id);
+    },
+    onError: (error) => {
+      notifications.show({
+        title: t('modals.delete.error.title'),
+        message: error.message,
+        color: 'red',
+      });
     },
   });
 
@@ -31,7 +39,6 @@ export const DeleteBoardModal = ({ id, innerProps }: ContextModalProps<InnerProp
         </Button>
         <Button
           onClick={async () => {
-            modals.close(id);
             await innerProps.onConfirm();
             await mutateAsync({
               name: innerProps.boardName,
