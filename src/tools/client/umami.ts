@@ -8,6 +8,10 @@ declare global {
 
 export const umamiTrack = (eventName: string, data?: Record<string, unknown>) => {
   if (typeof window.umami !== 'undefined') {
-    window.umami.track(eventName, data);
+    try {
+      window.umami.track(eventName, data);
+    } catch (error) {
+      console.warn('[umami] track failed:', error);
+    }
   }
 };
