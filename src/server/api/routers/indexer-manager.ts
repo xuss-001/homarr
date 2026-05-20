@@ -4,9 +4,40 @@ import Consola from 'consola';
 import { z } from 'zod';
 import { checkIntegrationsType, findAppProperty } from '~/tools/client/app-properties';
 import { getConfig } from '~/tools/config/getConfig';
-import { IntegrationType } from '~/types/app';
+import { ConfigAppType, IntegrationType } from '~/types/app';
 
 import { createTRPCRouter, protectedProcedure, publicProcedure } from '../trpc';
+
+const indexerAppIntegrationTypes = ['prowlarr'] as const satisfies readonly IntegrationType[];
+
+type IndexerApp = ConfigAppType & { apiKey: string };
+
+const getIndexerAppOrThrow = (config: ReturnType<typeof getConfig>): IndexerApp => {
+  const app = config.apps.find((app) =>
+    checkIntegrationsType(app.integration, indexerAppIntegrationTypes)
+  );
+
+  if (!app) {
+    Consola.error(`Failed to process request to indexer app: App not found. Please check the configuration.`);
+    throw new TRPCError({
+      code: 'NOT_FOUND',
+      message: 'Indexer app not found',
+    });
+  }
+
+  const apiKey = findAppProperty(app, 'apiKey');
+  if (!apiKey) {
+    Consola.error(
+      `Failed to process request to indexer app (${app.id}): API key not found. Please check the configuration.`
+    );
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'API key not found',
+    });
+  }
+
+  return { ...app, apiKey };
+};
 
 export const indexerManagerRouter = createTRPCRouter({
   indexers: publicProcedure
@@ -17,26 +48,13 @@ export const indexerManagerRouter = createTRPCRouter({
     )
     .query(async ({ input }) => {
       const config = getConfig(input.configName);
-      const indexerAppIntegrationTypes = ['prowlarr'] as const satisfies readonly IntegrationType[];
-      const app = config.apps.find((app) =>
-        checkIntegrationsType(app.integration, indexerAppIntegrationTypes)
-      );
-      const apiKey = app ? findAppProperty(app, 'apiKey') : undefined;
-      if (!app || !apiKey) {
-        Consola.error(
-          `Failed to process request to indexer app (${app?.id ?? 'unknown'}): ${!app ? 'App not found' : 'API key not found'}. Please check the configuration.`
-        );
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: !app ? 'Indexer app not found' : 'API key not found',
-        });
-      }
+      const app = getIndexerAppOrThrow(config);
 
       const appUrl = new URL(app.url);
       const data = await axios
         .get(`${appUrl.origin}/api/v1/indexer`, {
           headers: {
-            'X-Api-Key': apiKey,
+            'X-Api-Key': app.apiKey,
           },
         })
         .then((res) => res.data);
@@ -51,26 +69,13 @@ export const indexerManagerRouter = createTRPCRouter({
     )
     .query(async ({ input }) => {
       const config = getConfig(input.configName);
-      const indexerAppIntegrationTypes = ['prowlarr'] as const satisfies readonly IntegrationType[];
-      const app = config.apps.find((app) =>
-        checkIntegrationsType(app.integration, indexerAppIntegrationTypes)
-      );
-      const apiKey = app ? findAppProperty(app, 'apiKey') : undefined;
-      if (!app || !apiKey) {
-        Consola.error(
-          `Failed to process request to indexer app (${app?.id ?? 'unknown'}): ${!app ? 'App not found' : 'API key not found'}. Please check the configuration.`
-        );
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: !app ? 'Indexer app not found' : 'API key not found',
-        });
-      }
+      const app = getIndexerAppOrThrow(config);
 
       const appUrl = new URL(app.url);
       const data = await axios
         .get(`${appUrl.origin}/api/v1/indexerstatus`, {
           headers: {
-            'X-Api-Key': apiKey,
+            'X-Api-Key': app.apiKey,
           },
         })
         .then((res) => res.data);
@@ -85,26 +90,13 @@ export const indexerManagerRouter = createTRPCRouter({
     )
     .mutation(async ({ input }) => {
       const config = getConfig(input.configName);
-      const indexerAppIntegrationTypes = ['prowlarr'] as const satisfies readonly IntegrationType[];
-      const app = config.apps.find((app) =>
-        checkIntegrationsType(app.integration, indexerAppIntegrationTypes)
-      );
-      const apiKey = app ? findAppProperty(app, 'apiKey') : undefined;
-      if (!app || !apiKey) {
-        Consola.error(
-          `Failed to process request to indexer app '${app?.integration?.type ?? 'unknown'}' (${app?.id ?? 'unknown'}): ${!app ? 'App not found' : 'API key not found'}. Please check your configuration.`
-        );
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: !app ? 'Indexer app not found' : 'API key not found',
-        });
-      }
+      const app = getIndexerAppOrThrow(config);
 
       const appUrl = new URL(app.url);
       const result = await axios
         .post(`${appUrl.origin}/api/v1/indexer/testall`, null, {
           headers: {
-            'X-Api-Key': apiKey,
+            'X-Api-Key': app.apiKey,
           },
         })
         .then((res) => res.data)
